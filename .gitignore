@@ -1,12 +1,34 @@
+# ===== Build =====
 target/
+*.class
+*.war
+*.ear
+*.jar
+
+# ===== IDE =====
 .idea/
 *.iml
-.DS_Store
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+factorypath
 
-# Secrets locaux (ne jamais committer)
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Logs =====
+*.log
+
+# ===== Secrets locaux (ne jamais committer) =====
+db.properties
 db.properties.secret
 **/db.properties
 !**/db.properties.example
 **/application-local.properties
+_evidence/*.secret
 _evidence/tmp/
-*.log
