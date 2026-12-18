@@ -1,0 +1,188 @@
+### GET http://127.0.0.1:8083/api/produits
+$ curl.exe http://127.0.0.1:8083/api/produits
+[{"id":4,"nom":"Casque audio","description":"Casque audio filaire avec microphone.","prix":119.50,"categorie":"Audio","stock":18},{"id":3,"nom":"Clavier USB","description":"Clavier USB AZERTY.","prix":69.00,"categorie":"Accessoires","stock":25},{"id":1,"nom":"Ordinateur portable","description":"Ordinateur portable pour les études et le développement.","prix":1899.00,"categorie":"Informatique","stock":12},{"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec récepteur USB.","prix":49.90,"categorie":"Accessoires","stock":40}]
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/api/produits?categorie=Accessoires
+$ curl.exe http://127.0.0.1:8083/api/produits?categorie=Accessoires
+[{"id":3,"nom":"Clavier USB","description":"Clavier USB AZERTY.","prix":69.00,"categorie":"Accessoires","stock":25},{"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec récepteur USB.","prix":49.90,"categorie":"Accessoires","stock":40}]
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/api/produits?q=souris
+$ curl.exe http://127.0.0.1:8083/api/produits?q=souris
+[{"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec récepteur USB.","prix":49.90,"categorie":"Accessoires","stock":40}]
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/api/produits/1
+$ curl.exe http://127.0.0.1:8083/api/produits/1
+{"id":1,"nom":"Ordinateur portable","description":"Ordinateur portable pour les études et le développement.","prix":1899.00,"categorie":"Informatique","stock":12}
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/api/produits/999
+$ curl.exe http://127.0.0.1:8083/api/produits/999
+{"timestamp":"2026-12-18T21:52:06.9806231","status":404,"error":"Not Found","message":"Produit introuvable avec l'id 999","path":"/api/produits/999","details":[]}
+[[HTTP 404]]
+
+### GET http://127.0.0.1:8083/api/produits/abc
+$ curl.exe http://127.0.0.1:8083/api/produits/abc
+{"timestamp":"2026-12-18T21:52:07.0016926","status":400,"error":"Bad Request","message":"Paramètre invalide : id","path":"/api/produits/abc","details":[]}
+[[HTTP 400]]
+
+### GET http://127.0.0.1:8083/api/inconnu
+$ curl.exe http://127.0.0.1:8083/api/inconnu
+{"timestamp":"2026-12-18T21:52:07.0233646","status":404,"error":"Not Found","message":"Ressource introuvable","path":"/api/inconnu","details":[]}
+[[HTTP 404]]
+
+### POST http://127.0.0.1:8083/api/produits (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\produit_create.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\produit_create.json http://127.0.0.1:8083/api/produits
+{"id":8,"nom":"Test USB Hub","description":"Hub USB de test","prix":9.99,"categorie":"Accessoires","stock":5}
+[[HTTP 201]]
+
+### POST http://127.0.0.1:8083/api/produits (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\produit_invalid.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\produit_invalid.json http://127.0.0.1:8083/api/produits
+{"timestamp":"2026-12-18T21:52:07.0727799","status":400,"error":"Bad Request","message":"La validation des données a échoué","path":"/api/produits","details":["nom : Le nom est obligatoire"]}
+[[HTTP 400]]
+
+### POST http://127.0.0.1:8083/api/clients (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\client_create.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\client_create.json http://127.0.0.1:8083/api/clients
+{"id":10,"nom":"Client de test","email":"client.de@test.example"}
+[[HTTP 201]]
+
+### POST http://127.0.0.1:8083/api/clients (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\client_invalid.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\client_invalid.json http://127.0.0.1:8083/api/clients
+{"timestamp":"2026-12-18T21:52:07.1202352","status":400,"error":"Bad Request","message":"La validation des données a échoué","path":"/api/clients","details":["email : L'email est obligatoire"]}
+[[HTTP 400]]
+
+### POST http://127.0.0.1:8083/api/commandes (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_ok.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_ok.json http://127.0.0.1:8083/api/commandes
+{"id":9,"dateCommande":"2026-12-18T22:52:07","statut":"EN_ATTENTE","clientId":1,"clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com","lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":2,"prixUnitaire":1899.00,"sousTotal":3798.00}],"montantTotal":3798.00}
+[[HTTP 201]]
+
+### POST http://127.0.0.1:8083/api/commandes (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_client_ia.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_client_ia.json http://127.0.0.1:8083/api/commandes
+{"timestamp":"2026-12-18T21:52:07.1738814","status":404,"error":"Not Found","message":"Client introuvable avec l'id 9999","path":"/api/commandes","details":[]}
+[[HTTP 404]]
+
+### POST http://127.0.0.1:8083/api/commandes (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_produit_ia.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_produit_ia.json http://127.0.0.1:8083/api/commandes
+{"timestamp":"2026-12-18T21:52:07.2113583","status":404,"error":"Not Found","message":"Produit introuvable avec l'id 9999","path":"/api/commandes","details":[]}
+[[HTTP 404]]
+
+### POST http://127.0.0.1:8083/api/commandes (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_stock_insuffisant.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_stock_insuffisant.json http://127.0.0.1:8083/api/commandes
+{"timestamp":"2026-12-18T21:52:07.2351873","status":422,"error":"Unprocessable Entity","message":"Stock insuffisant pour le produit Souris sans fil : stock disponible = 40, quantité demandée = 999","path":"/api/commandes","details":[]}
+[[HTTP 422]]
+
+### POST http://127.0.0.1:8083/api/commandes (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_mode_inconnu.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_mode_inconnu.json http://127.0.0.1:8083/api/commandes
+{"timestamp":"2026-12-18T21:52:07.2594342","status":400,"error":"Bad Request","message":"Mode de paiement inconnu : VIRMENT (valeurs acceptées : CB, PAYPAL, VIREMENT)","path":"/api/commandes","details":[]}
+[[HTTP 400]]
+
+### POST http://127.0.0.1:8083/api/commandes (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_ligne_dupliquee.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_ligne_dupliquee.json http://127.0.0.1:8083/api/commandes
+{"timestamp":"2026-12-18T21:52:07.2835431","status":400,"error":"Bad Request","message":"Un produit ne peut apparaître qu'une seule fois dans la commande.","path":"/api/commandes","details":[]}
+[[HTTP 400]]
+
+### POST http://127.0.0.1:8083/api/commandes (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_lignes_vides.json)
+$ curl.exe -X POST -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_lignes_vides.json http://127.0.0.1:8083/api/commandes
+{"timestamp":"2026-12-18T21:52:07.3140892","status":400,"error":"Bad Request","message":"La validation des données a échoué","path":"/api/commandes","details":["lignes : La commande doit contenir au moins une ligne"]}
+[[HTTP 400]]
+
+### PATCH http://127.0.0.1:8083/api/commandes/9/statut (-d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_statut_livre.json)
+$ curl.exe -X PATCH -H Content-Type: application/json -d @C:\Users\mahdi\AppData\Local\Temp\opencode\eval2-tests\commande_statut_livre.json http://127.0.0.1:8083/api/commandes/9/statut
+{"id":9,"dateCommande":"2026-12-18T22:52:07","statut":"LIVREE","clientId":1,"clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com","lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":2,"prixUnitaire":1899.00,"sousTotal":3798.00}],"montantTotal":3798.00}
+[[HTTP 200]]
+
+### DELETE http://127.0.0.1:8083/api/clients/1
+$ curl.exe -X DELETE http://127.0.0.1:8083/api/clients/1
+{"timestamp":"2026-12-18T21:52:07.3702183","status":409,"error":"Conflict","message":"Impossible de supprimer ce client : des commandes lui sont rattachées","path":"/api/clients/1","details":[]}
+[[HTTP 409]]
+
+### DELETE http://127.0.0.1:8083/api/produits/1
+$ curl.exe -X DELETE http://127.0.0.1:8083/api/produits/1
+{"timestamp":"2026-12-18T21:52:07.3957996","status":409,"error":"Conflict","message":"Impossible de supprimer ce produit : il figure dans une commande","path":"/api/produits/1","details":[]}
+[[HTTP 409]]
+
+### GET http://127.0.0.1:8083/api/commandes
+$ curl.exe http://127.0.0.1:8083/api/commandes
+[{"id":9,"dateCommande":"2026-12-18T22:52:07","statut":"LIVREE","clientId":1,"clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com","lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":2,"prixUnitaire":1899.00,"sousTotal":3798.00}],"montantTotal":3798.00},{"id":3,"dateCommande":"2026-12-17T18:24:10","statut":"LIVREE","clientId":3,"clientNom":"Test Client A","clientEmail":"client.a@unishop.example","lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":2,"prixUnitaire":1899.00,"sousTotal":3798.00}],"montantTotal":3798.00},{"id":2,"dateCommande":"2026-12-17T18:20:41","statut":"EN_ATTENTE","clientId":2,"clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com","lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":1,"prixUnitaire":1899.00,"sousTotal":1899.00}],"montantTotal":1899.00},{"id":1,"dateCommande":"2026-12-17T18:16:51","statut":"EN_ATTENTE","clientId":1,"clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com","lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":1,"prixUnitaire":1899.00,"sousTotal":1899.00}],"montantTotal":1899.00}]
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/api/clients
+$ curl.exe http://127.0.0.1:8083/api/clients
+[{"id":10,"nom":"Client de test","email":"client.de@test.example"},{"id":4,"nom":"Client invalide","email":"client.b@unishop.example"},{"id":1,"nom":"Mahdi Maraoui","email":"mahdi@example.com"},{"id":2,"nom":"Mahdi Maraoui","email":"mahdi@example.com"},{"id":3,"nom":"Test Client A","email":"client.a@unishop.example"}]
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/swagger-ui.html
+$ curl.exe http://127.0.0.1:8083/swagger-ui.html
+<!-- HTML for static distribution bundle build -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Swagger UI</title>
+    <link rel="stylesheet" type="text/css" href="./swagger-ui.css" />
+    <link rel="stylesheet" type="text/css" href="index.css" />
+    <link rel="icon" type="image/png" href="./favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" type="image/png" href="./favicon-16x16.png" sizes="16x16" />
+  </head>
+
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="./swagger-ui-bundle.js" charset="UTF-8"> </script>
+    <script src="./swagger-ui-standalone-preset.js" charset="UTF-8"> </script>
+    <script src="./swagger-initializer.js" charset="UTF-8"> </script>
+  </body>
+</html>
+
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/v3/api-docs
+$ curl.exe http://127.0.0.1:8083/v3/api-docs
+{"openapi":"3.1.0","info":{"title":"UniShop API","description":"API REST de UniShop : catalogue, clients et commandes (Évaluation 2 - refactoring et architecture orientée services)","version":"v1"},"servers":[{"url":"http://127.0.0.1:8083","description":"Generated server url"}],"paths":{"/api/produits/{id}":{"get":{"tags":["produit-controller"],"operationId":"findById","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ProduitResponseDTO"}}}}}},"put":{"tags":["produit-controller"],"operationId":"update","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ProduitRequestDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ProduitResponseDTO"}}}}}},"delete":{"tags":["produit-controller"],"operationId":"delete","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"OK"}}}},"/api/clients/{id}":{"get":{"tags":["client-controller"],"operationId":"findById_1","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ClientResponseDTO"}}}}}},"put":{"tags":["client-controller"],"operationId":"update_1","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ClientRequestDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ClientResponseDTO"}}}}}},"delete":{"tags":["client-controller"],"operationId":"delete_1","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"OK"}}}},"/api/produits":{"get":{"tags":["produit-controller"],"operationId":"findAll","parameters":[{"name":"categorie","in":"query","required":false,"schema":{"type":"string"}},{"name":"q","in":"query","required":false,"schema":{"type":"string"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ProduitResponseDTO"}}}}}}},"post":{"tags":["produit-controller"],"operationId":"create","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ProduitRequestDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ProduitResponseDTO"}}}}}}},"/api/commandes":{"get":{"tags":["commande-controller"],"operationId":"findAll_1","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/CommandeResponseDTO"}}}}}}},"post":{"tags":["commande-controller"],"operationId":"create_1","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CommandeRequestDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/CommandeResponseDTO"}}}}}}},"/api/clients":{"get":{"tags":["client-controller"],"operationId":"findAll_2","responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ClientResponseDTO"}}}}}}},"post":{"tags":["client-controller"],"operationId":"create_2","requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/ClientRequestDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/ClientResponseDTO"}}}}}}},"/api/commandes/{id}/statut":{"patch":{"tags":["commande-controller"],"operationId":"changerStatut","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/StatutRequestDTO"}}},"required":true},"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/CommandeResponseDTO"}}}}}}},"/api/commandes/{id}":{"get":{"tags":["commande-controller"],"operationId":"findById_2","parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64"}}],"responses":{"200":{"description":"OK","content":{"*/*":{"schema":{"$ref":"#/components/schemas/CommandeResponseDTO"}}}}}}}},"components":{"schemas":{"ProduitRequestDTO":{"type":"object","properties":{"nom":{"type":"string","maxLength":120,"minLength":0},"description":{"type":"string","maxLength":2000,"minLength":0},"prix":{"type":"number","minimum":0.00},"categorie":{"type":"string","maxLength":80,"minLength":0},"stock":{"type":"integer","format":"int32"}},"required":["categorie","nom","prix","stock"]},"ProduitResponseDTO":{"type":"object","properties":{"id":{"type":"integer","format":"int64"},"nom":{"type":"string"},"description":{"type":"string"},"prix":{"type":"number"},"categorie":{"type":"string"},"stock":{"type":"integer","format":"int32"}}},"ClientRequestDTO":{"type":"object","properties":{"nom":{"type":"string","maxLength":120,"minLength":0},"email":{"type":"string","maxLength":180,"minLength":0}},"required":["email","nom"]},"ClientResponseDTO":{"type":"object","properties":{"id":{"type":"integer","format":"int64"},"nom":{"type":"string"},"email":{"type":"string"}}},"CommandeRequestDTO":{"type":"object","properties":{"clientId":{"type":"integer","format":"int64"},"modePaiement":{"type":"string","minLength":1},"lignes":{"type":"array","items":{"$ref":"#/components/schemas/LigneCommandeRequestDTO"},"minItems":1}},"required":["clientId","lignes","modePaiement"]},"LigneCommandeRequestDTO":{"type":"object","properties":{"produitId":{"type":"integer","format":"int64"},"quantite":{"type":"integer","format":"int32"}},"required":["produitId","quantite"]},"CommandeResponseDTO":{"type":"object","properties":{"id":{"type":"integer","format":"int64"},"dateCommande":{"type":"string","format":"date-time"},"statut":{"type":"string","enum":["EN_ATTENTE","CONFIRMEE","EXPEDIEE","LIVREE","ANNULEE"]},"clientId":{"type":"integer","format":"int64"},"clientNom":{"type":"string"},"clientEmail":{"type":"string"},"lignes":{"type":"array","items":{"$ref":"#/components/schemas/LigneCommandeResponseDTO"}},"montantTotal":{"type":"number"}}},"LigneCommandeResponseDTO":{"type":"object","properties":{"produitId":{"type":"integer","format":"int64"},"produitNom":{"type":"string"},"quantite":{"type":"integer","format":"int32"},"prixUnitaire":{"type":"number"},"sousTotal":{"type":"number"}}},"StatutRequestDTO":{"type":"object","properties":{"statut":{"type":"string","enum":["EN_ATTENTE","CONFIRMEE","EXPEDIEE","LIVREE","ANNULEE"]}},"required":["statut"]}}}}
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/produits
+$ curl.exe http://127.0.0.1:8083/produits
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>UniShop - Catalogue</title><link rel="stylesheet" href="/assets/style.css"></head><body>
+<header><a class="brand" href="/produits">UniShop</a><nav><a href="/produits">Catalogue</a></nav></header>
+<main><h1>Catalogue des produits</h1><form class="search" action="/recherche" method="get"><label for="q">Rechercher un produit</label><input id="q" name="q" placeholder="Nom ou catégorie"><button type="submit">Rechercher</button></form>
+<div class="products"><article class="product"><span class="category">Audio</span><h2>Casque audio</h2><p>Casque audio filaire avec microphone.</p><p class="price">119.50 TND</p><p>Stock : 18</p><a class="button" href="/produit?id=4">Voir le produit</a></article><article class="product"><span class="category">Accessoires</span><h2>Clavier USB</h2><p>Clavier USB AZERTY.</p><p class="price">69.00 TND</p><p>Stock : 25</p><a class="button" href="/produit?id=3">Voir le produit</a></article><article class="product"><span class="category">Informatique</span><h2>Ordinateur portable</h2><p>Ordinateur portable pour les études et le développement.</p><p class="price">1899.00 TND</p><p>Stock : 10</p><a class="button" href="/produit?id=1">Voir le produit</a></article><article class="product"><span class="category">Accessoires</span><h2>Souris sans fil</h2><p>Souris sans fil avec récepteur USB.</p><p class="price">49.90 TND</p><p>Stock : 40</p><a class="button" href="/produit?id=2">Voir le produit</a></article><article class="product"><span class="category">Accessoires</span><h2>Test USB Hub</h2><p>Hub USB de test</p><p class="price">9.99 TND</p><p>Stock : 5</p><a class="button" href="/produit?id=8">Voir le produit</a></article></div>
+</main><footer>UniShop — application pédagogique Servlets/JSP/JDBC</footer></body></html>
+
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/recherche?q=clavier
+$ curl.exe http://127.0.0.1:8083/recherche?q=clavier
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>UniShop - Recherche</title><link rel="stylesheet" href="/assets/style.css"></head><body><header><a class="brand" href="/produits">UniShop</a><nav><a href="/produits">Catalogue</a></nav></header><main><h1>Résultats de recherche</h1><form class="search" action="/recherche" method="get"><label for="q">Nom ou catégorie</label><input id="q" name="q" value="clavier" placeholder="Rechercher"><button type="submit">Rechercher</button></form><p>Résultats pour : <strong>clavier</strong></p><div class="products"><article class="product"><span class="category">Accessoires</span><h2>Clavier USB</h2><p>Clavier USB AZERTY.</p><p class="price">69.00 TND</p><a class="button" href="/produit?id=3">Voir le produit</a></article></div></main></body></html>
+
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/produit?id=1
+$ curl.exe http://127.0.0.1:8083/produit?id=1
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>UniShop - Détail produit</title><link rel="stylesheet" href="/assets/style.css"></head><body><header><a class="brand" href="/produits">UniShop</a><nav><a href="/produits">Catalogue</a></nav></header><main><a href="/produits">← Retour au catalogue</a><section class="detail"><span class="category">Informatique</span><h1>Ordinateur portable</h1><p>Ordinateur portable pour les études et le développement.</p><p class="price">1899.00 TND</p><p>Stock disponible : 10</p><a class="button" href="/commande?id=1">Commander</a></section></main></body></html>
+
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/commande?id=1
+$ curl.exe http://127.0.0.1:8083/commande?id=1
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>UniShop - Commander</title><link rel="stylesheet" href="/assets/style.css"></head><body><header><a class="brand" href="/produits">UniShop</a><nav><a href="/produits">Catalogue</a></nav></header><main><h1>Passer une commande</h1><section class="detail"><h2>Ordinateur portable</h2><p>Prix unitaire : <strong>1899.00 TND</strong></p><p>Stock : 10</p><form action="/commande" method="post"><input type="hidden" name="produitId" value="1"><label for="nom">Nom complet</label><input id="nom" name="nom" required maxlength="120" value=""><label for="email">E-mail</label><input id="email" name="email" type="email" required maxlength="180" value=""><label for="quantite">Quantité</label><input id="quantite" name="quantite" type="number" min="1" max="10" value="1" required><label for="modePaiement">Mode de paiement</label><select id="modePaiement" name="modePaiement" required><option value="CB" >Carte bancaire (CB)</option><option value="PAYPAL" >PayPal</option><option value="VIREMENT" >Virement bancaire</option></select><button type="submit">Confirmer la commande</button></form></section></main></body></html>
+
+[[HTTP 200]]
+
+### GET http://127.0.0.1:8083/commande?id=999
+$ curl.exe http://127.0.0.1:8083/commande?id=999
+{"timestamp":"2026-12-18T21:52:07.605583","status":404,"error":"Not Found","message":"Produit introuvable avec l'id 999","path":"/commande","details":[]}
+[[HTTP 404]]
+
+### POST http://127.0.0.1:8083/commande (-d form)
+$ curl.exe -X POST -d produitId=2&nom=Test Web&email=web.test@unishop.example&quantite=1&modePaiement=CB http://127.0.0.1:8083/commande
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>UniShop - Confirmation</title><link rel="stylesheet" href="/assets/style.css"></head><body><header><a class="brand" href="/produits">UniShop</a></header><main><section class="detail"><h1>Commande enregistrée</h1><p>Merci <strong>Test Web</strong>, votre commande a été enregistrée.</p><p>Numéro de commande : <strong>#10</strong></p><p>Le stock a été mis à jour.</p><a class="button" href="/produits">Retour au catalogue</a></section></main></body></html>
+
+[[HTTP 200]]
+
+### POST http://127.0.0.1:8083/commande (-d form)
+$ curl.exe -X POST -d produitId=2&nom=&email=bad&quantite=1&modePaiement=CB http://127.0.0.1:8083/commande
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>UniShop - Commander</title><link rel="stylesheet" href="/assets/style.css"></head><body><header><a class="brand" href="/produits">UniShop</a><nav><a href="/produits">Catalogue</a></nav></header><main><h1>Passer une commande</h1><div class="error">L&#039;adresse e-mail n&#039;est pas valide.</div><section class="detail"><h2>Souris sans fil</h2><p>Prix unitaire : <strong>49.90 TND</strong></p><p>Stock : 39</p><form action="/commande" method="post"><input type="hidden" name="produitId" value="2"><label for="nom">Nom complet</label><input id="nom" name="nom" required maxlength="120" value=""><label for="email">E-mail</label><input id="email" name="email" type="email" required maxlength="180" value="bad"><label for="quantite">Quantité</label><input id="quantite" name="quantite" type="number" min="1" max="39" value="1" required><label for="modePaiement">Mode de paiement</label><select id="modePaiement" name="modePaiement" required><option value="CB" selected>Carte bancaire (CB)</option><option value="PAYPAL" >PayPal</option><option value="VIREMENT" >Virement bancaire</option></select><button type="submit">Confirmer la commande</button></form></section></main></body></html>
+
+[[HTTP 200]]

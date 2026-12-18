@@ -1,0 +1,8 @@
+{
+ "id": 1,
+ "nom": "Ordinateur portable",
+ "description": "Ordinateur portable pour les études et le développement.",
+ "prix": 1899.0,
+ "categorie": "Informatique",
+ "stock": 10
+}

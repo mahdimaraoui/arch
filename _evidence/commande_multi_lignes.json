@@ -1,0 +1,14 @@
+{
+  "clientId": 1,
+  "modePaiement": "CB",
+  "lignes": [
+    {
+      "produitId": 3,
+      "quantite": 2
+    },
+    {
+      "produitId": 4,
+      "quantite": 1
+    }
+  ]
+}

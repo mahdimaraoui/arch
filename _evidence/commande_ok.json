@@ -1,0 +1,10 @@
+{
+ "clientId": 1,
+ "modePaiement": "PAYPAL",
+ "lignes": [
+  {
+   "produitId": 1,
+   "quantite": 2
+  }
+ ]
+}

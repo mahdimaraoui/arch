@@ -1,0 +1,8 @@
+{
+ "id": 2,
+ "nom": "Souris sans fil",
+ "description": "Souris sans fil avec récepteur USB.",
+ "prix": 49.9,
+ "categorie": "Accessoires",
+ "stock": 39
+}

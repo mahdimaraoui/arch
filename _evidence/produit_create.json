@@ -1,0 +1,7 @@
+{
+  "nom": "Test USB Hub",
+  "description": "Hub USB de test",
+  "prix": 9.99,
+  "categorie": "Accessoires",
+  "stock": 5
+}
