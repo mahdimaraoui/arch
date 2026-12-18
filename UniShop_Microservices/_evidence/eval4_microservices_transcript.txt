@@ -1,0 +1,107 @@
+﻿================================================================================
+PREUVES D'EXECUTION — ÉVALUATION 4 (UNISHOP MICROSERVICES)
+================================================================================
+Services      Ports
+produit-service   8086  (base unishop_produit, compte produit_user)
+commande-service  8087  (base unishop_commande, compte commande_user)
+gateway-service   8084  (Spring Cloud Gateway 2025.0.0, RoutesConfig)
+
+--------------------------------------------------------------------------------
+1. SERVICES EXPOSES / CONSOMMES
+--------------------------------------------------------------------------------
+
+--- 1.1 Passerelle : catalogue produits (GET /api/produits via port 8084) ---
+COMMANDE: curl -s http://127.0.0.1:8084/api/produits
+REPONSE:
+[{"id":1,"nom":"Ordinateur portable","description":"Ordinateur portable pour les etudes et le developpement.","prix":1899.00,"categorie":"Informatique","stock":12},
+ {"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec recepteur USB.","prix":49.90,"categorie":"Accessoires","stock":40},
+ {"id":3,"nom":"Clavier USB","description":"Clavier USB AZERTY.","prix":69.00,"categorie":"Accessoires","stock":25},
+ {"id":4,"nom":"Casque audio","description":"Casque audio filaire avec microphone.","prix":119.50,"categorie":"Audio","stock":18}]
+
+--- 1.2 Passerelle : commandes (GET /api/commandes via port 8084) ---
+COMMANDE: curl -s http://127.0.0.1:8084/api/commandes
+REPONSE: []
+
+--- 1.3 Creation de commande via commande-service (consomme produit-service) ---
+COMMANDE: curl -s -w "\nHTTP_CODE:%{http_code}\n" -X POST http://127.0.0.1:8087/api/commandes
+            -H "Content-Type: application/json" -d @commande_ok.json
+REPONSE: (commande cree, id=1 ; visible ci-après dans GET /api/commandes)
+
+GET /api/commandes apres creation:
+[{"id":1,"clientId":1,"clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com",
+  "modePaiement":"PAYPAL","statut":"EN_ATTENTE","montantTotal":1899.00}]
+
+Interpretation : commande-service a appele produit-service (reservation de stock,
+produit 1 x1, prix 1899.00) via RestClient + ${produit.url} + SimpleClientHttpRequestFactory,
+puis persiste la commande dans SA propre base unishop_commande.
+
+--- 1.4 Creation de commande via la passerelle (port 8084) ---
+COMMANDE: curl -s -w "\nHTTP_CODE:%{http_code}\n" -X POST http://127.0.0.1:8084/api/commandes
+            -H "Content-Type: application/json" -d @commande_ok.json
+REPONSE: commande creee (route /api/commandes/** -> commande-service port 8087)
+
+--------------------------------------------------------------------------------
+2. TRADUCTION DES ERREURS (GlobalExceptionHandler + ErreurResponse)
+--------------------------------------------------------------------------------
+
+--- 2.1 Produit introuvable -> 404 ---
+COMMANDE: curl -s -w "\nHTTP_CODE:%{http_code}\n" http://127.0.0.1:8086/api/produits/99999
+REPONSE:
+{"status":404,"message":"Produit introuvable : id=99999"}
+HTTP_CODE:404
+
+--- 2.2 Stock insuffisant -> 409 ---
+COMMANDE: curl -s -w "\nHTTP_CODE:%{http_code}\n" -X POST http://127.0.0.1:8086/api/produits/1/reserver
+            -H "Content-Type: application/json" -d @reservation_ko.json
+REPONSE (fichier reservation_ko.out):
+{"status":409,"message":"Stock insuffisant pour le produit 1 (stock=6, demande=99999)"}
+HTTP_CODE:409
+
+--- 2.3 Reservation de stock OK -> 200 ---
+COMMANDE: curl -s -w "\nHTTP_CODE:%{http_code}\n" -X POST http://127.0.0.1:8086/api/produits/1/reserver
+            -H "Content-Type: application/json" -d @reservation_ok.json
+REPONSE (fichier reservation_ok.out):
+{"produitId":1,"quantiteReservee":2,"prixUnitaire":1899.00}
+HTTP_CODE:200
+
+--- 2.4 Catalogue indisponible -> 503 (produit-service arrete) ---
+COMMANDE: curl -s -w "\nHTTP_CODE:%{http_code}\n" -X POST http://127.0.0.1:8087/api/commandes
+            -H "Content-Type: application/json" -d @commande_ok.json
+REPONSE (fichier indisponible_503.out):
+{"status":503,"message":"Catalogue indisponible pour le produit : id=1"}
+HTTP_CODE:503
+
+Interpretation : le GlobalExceptionHandler de chaque service traduit les exceptions
+metier en ErreurResponse(status, message) avec les codes 404 / 409 / 200 / 503.
+
+--------------------------------------------------------------------------------
+3. REFUS 1142 DANS LES DEUX SENS (une base par service)
+--------------------------------------------------------------------------------
+COMMANDE: mysql -u produit_user -p<mdp> -e "SELECT COUNT(*) FROM unishop_commande.commande;"
+REPONSE: ERROR 1142 (42000): SELECT command denied to user 'produit_user'@'localhost'
+          for table 'commande'
+
+COMMANDE: mysql -u commande_user -p<mdp> -e "SELECT COUNT(*) FROM unishop_produit.produit;"
+REPONSE: ERROR 1142 (42000): SELECT command denied to user 'commande_user'@'localhost'
+          for table 'produit'
+
+Interpretation : chaque service ne peut acceder qu'a SA propre base. L'acces a la base
+de l'autre service est refuse (erreur MySQL 1142) dans les deux sens, confirmant
+l'isolation des bases par service (principe base fondamentale des microservices).
+
+--------------------------------------------------------------------------------
+4. PASSERELLE (RoutesConfig + BOM Spring Cloud 2025.0.0)
+--------------------------------------------------------------------------------
+- RoutesConfig declare deux routes sur le port 8084 :
+    /api/produits/**   -> http://127.0.0.1:8086  (produit-service)
+    /api/commandes/**  -> http://127.0.0.1:8087  (commande-service)
+- BOM spring-cloud-dependencies 2025.0.0 importe dans le pom.xml du gateway-service.
+- Aucune dépendance Spring Web dans la passerelle (Spring Cloud Routing uniquement).
+
+================================================================================
+CORPS JSON D'ENTREE (fichiers _evidence/)
+================================================================================
+commande_ok.json : {"clientId":1,"clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com",
+                    "modePaiement":"PAYPAL","lignes":[{"produitId":1,"quantite":1}]}
+reservation_ok.json : {"quantite":2}
+reservation_ko.json : {"quantite":99999}

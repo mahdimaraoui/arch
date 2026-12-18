@@ -1,0 +1,28 @@
+# --- UniShop Microservices (Evaluation 4) ---
+
+target/
+*.class
+*.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Secrets (ne jamais committer)
+.env
+*.secret

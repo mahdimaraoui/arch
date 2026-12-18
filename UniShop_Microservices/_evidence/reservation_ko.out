@@ -1,0 +1,2 @@
+{"status":409,"message":"Stock insuffisant pour le produit 1 (stock=6, demande=99999)"}
+HTTP_CODE:409
