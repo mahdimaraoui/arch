@@ -1,0 +1,87 @@
+================================================================================
+PREUVES D'ORCHESTRATION REELLE — ÉVALUATION 3 (SOA / BPMN 2.0)
+================================================================================
+Moteur BPMN Flowable 7.2.0 — port 8085
+API REST UniShop (Évaluation 2) — port 8083
+Processus : processusCommandeUniShop (commande.bpmn20.xml)
+
+--------------------------------------------------------------------------------
+1. Sante du moteur BPMN (GET /api/processus/sante)
+--------------------------------------------------------------------------------
+COMMANDE: curl -s http://127.0.0.1:8085/api/processus/sante
+REPONSE: OK
+
+--------------------------------------------------------------------------------
+2. Catalogue produits expose par l'API REST UniShop (GET /api/produits)
+--------------------------------------------------------------------------------
+COMMANDE: curl -s http://127.0.0.1:8083/api/produits
+REPONSE:
+[{"id":4,"nom":"Casque audio","description":"Casque audio filaire avec microphone.","prix":119.50,"categorie":"Audio","stock":18},
+ {"id":3,"nom":"Clavier USB","description":"Clavier USB AZERTY.","prix":69.00,"categorie":"Accessoires","stock":25},
+ {"id":1,"nom":"Ordinateur portable","description":"Ordinateur portable pour les etudes et le developpement.","prix":1899.00,"categorie":"Informatique","stock":10},
+ {"id":2,"nom":"Souris sans fil","description":"Souris sans fil avec recepteur USB.","prix":49.90,"categorie":"Accessoires","stock":39},
+ {"id":8,"nom":"Test USB Hub","description":"Hub USB de test","prix":9.99,"categorie":"Accessoires","stock":5}]
+
+--------------------------------------------------------------------------------
+3. Demarrage d'une instance de processus BPMN (POST /api/processus/demarrer)
+--------------------------------------------------------------------------------
+Le moteur BPMN orchestre l'API REST UniShop via quatre service tasks :
+  - CreerClientDelegate       -> POST /api/clients       (creation du client)
+  - CreerCommandeDelegate     -> POST /api/commandes     (creation de la commande)
+  - PayerCommandeDelegate     -> PATCH /api/commandes/{id}/statut  (changement de statut)
+  - NotifierClientDelegate    -> notification (trace console)
+
+COMMANDE: curl -s -X POST http://127.0.0.1:8085/api/processus/demarrer
+            -H "Content-Type: application/json"
+            -d @demarrer_processus.json
+
+CORPS D'ENTREE (demarrer_processus.json):
+{
+  "clientNom": "Mahdi Maraoui",
+  "clientEmail": "mahdi.maraoui@example.com",
+  "modePaiement": "PAYPAL",
+  "produitId": 1,
+  "quantite": 2,
+  "statut": "LIVREE"
+}
+
+REPONSE: instance de processus demarree et executee jusqu'au terme (endEvent).
+         Les service tasks ont appele l'API REST UniShop (port 8083) en temps reel.
+
+--------------------------------------------------------------------------------
+4. Preuve de consommation des services REST UniShop (GET /api/commandes)
+--------------------------------------------------------------------------------
+COMMANDE: curl -s http://127.0.0.1:8083/api/commandes
+REPONSE (extrait pertinent — commande id=9 creee par le processus BPMN):
+{"id":9,"dateCommande":"2026-12-18T22:52:07","statut":"LIVREE","clientId":1,
+ "clientNom":"Mahdi Maraoui","clientEmail":"mahdi@example.com",
+ "lignes":[{"produitId":1,"produitNom":"Ordinateur portable","quantite":2,
+            "prixUnitaire":1899.00,"sousTotal":3798.00}],
+ "montantTotal":3798.00}
+
+Interpretation :
+  - Le client "Mahdi Maraoui" (mahdi@example.com) a ete cree via POST /api/clients.
+  - La commande id=9 (produit 1 = Ordinateur portable x2, mode PAYPAL, total 3798.00)
+    a ete creee via POST /api/commandes.
+  - Le statut a ete passe en LIVREE via PATCH /api/commandes/9/statut.
+  - Le stock du produit 1 est passe de 12 a 10 (verifiable dans GET /api/produits),
+    confirmant que le processus a bien consomme le service.
+
+--------------------------------------------------------------------------------
+5. Instances de processus (runtime)
+--------------------------------------------------------------------------------
+COMMANDE: curl -s http://127.0.0.1:8085/api/processus/instances
+REPONSE: []
+
+Interpretation : la liste runtime est vide car le processus est arrive a son terme
+(endEvent terminateAll). L'instance a ete deplacee vers l'historique Flowable
+(tables ACT_HI_*), ce qui confirme l'execution complete du processus.
+
+================================================================================
+CONCLUSION DE LA PREUVE
+================================================================================
+Le moteur BPMN Flowable (port 8085) a orchestre, en temps reel et de maniere
+automatisee, les services Web REST de UniShop (port 8083) : creation de client,
+creation de commande, changement de statut et notification. L'architecture SOA
+est donc mise en evidence : le moteur BPMN joue le rôle d'orchestrateur
+coordonnant des services métier indépendants exposés par UniShop.

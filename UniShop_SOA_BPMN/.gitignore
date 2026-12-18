@@ -1,0 +1,30 @@
+# --- UniShop SOA / BPMN (Evaluation 3) ---
+
+target/
+!.gitignore
+*.class
+*.war
+*.ear
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+factorypath
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+
+# Secrets / environnement (jambe committs)
+.env
+*.secret

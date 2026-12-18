@@ -1,0 +1,8 @@
+{
+  "clientNom": "Mahdi Maraoui",
+  "clientEmail": "mahdi.maraoui@example.com",
+  "modePaiement": "PAYPAL",
+  "produitId": 1,
+  "quantite": 2,
+  "statut": "LIVREE"
+}

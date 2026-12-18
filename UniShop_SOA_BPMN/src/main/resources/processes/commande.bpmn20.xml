@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="tn.unishop.soa"
+             xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+
+  <process id="processusCommandeUniShop" isExecutable="true" name="Processus de commande UniShop">
+
+    <!-- Debut du processus : commande cliente à traiter -->
+    <startEvent id="start" flowable:initiatorVariable="initiateur"/>
+
+    <!-- Service task : creer le client cible via l'API REST UniShop (port 8083) -->
+    <serviceTask id="creerClient" name="Creer le client (API REST UniShop)"
+                 flowable:delegateExpression="${creerClientDelegate}">
+      <extensionElements>
+        <flowable:field name="clientNom" stringExpression="${clientNom}"/>
+        <flowable:field name="clientEmail" stringExpression="${clientEmail}"/>
+      </extensionElements>
+    </serviceTask>
+
+    <!-- Service task : creer la commande avec ses lignes via l'API REST UniShop -->
+    <serviceTask id="creerCommande" name="Creer la commande (API REST UniShop)"
+                 flowable:delegateExpression="${creerCommandeDelegate}">
+      <extensionElements>
+        <flowable:field name="clientId" stringExpression="${clientId}"/>
+        <flowable:field name="modePaiement" stringExpression="${modePaiement}"/>
+        <flowable:field name="produitId" stringExpression="${produitId}"/>
+        <flowable:field name="quantite" stringExpression="${quantite}"/>
+      </extensionElements>
+    </serviceTask>
+
+    <!-- Service task : confirmer le paiement / mettre a jour le statut -->
+    <serviceTask id="payerCommande" name="Confirmer le paiement (API REST UniShop)"
+                 flowable:delegateExpression="${payerCommandeDelegate}">
+      <extensionElements>
+        <flowable:field name="commandeId" stringExpression="${commandeId}"/>
+      </extensionElements>
+    </serviceTask>
+
+    <!-- Service task : notifier le client -->
+    <serviceTask id="notifierClient" name="Notifier le client"
+                 flowable:delegateExpression="${notifierClientDelegate}">
+      <extensionElements>
+        <flowable:field name="clientEmail" stringExpression="${clientEmail}"/>
+        <flowable:field name="commandeId" stringExpression="${commandeId}"/>
+        <flowable:field name="statut" stringExpression="${statut}"/>
+      </extensionElements>
+    </serviceTask>
+
+    <!-- Fin du processus -->
+    <endEvent id="fin" flowable:terminateAll="true"/>
+
+    <!-- Flots -->
+    <sequenceFlow id="flow1" sourceRef="start" targetRef="creerClient"/>
+    <sequenceFlow id="flow2" sourceRef="creerClient" targetRef="creerCommande"/>
+    <sequenceFlow id="flow3" sourceRef="creerCommande" targetRef="payerCommande"/>
+    <sequenceFlow id="flow4" sourceRef="payerCommande" targetRef="notifierClient"/>
+    <sequenceFlow id="flow5" sourceRef="notifierClient" targetRef="fin"/>
+
+  </process>
+
+</definitions>
