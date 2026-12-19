@@ -3,7 +3,7 @@ package tn.unishop.soa.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -20,7 +20,7 @@ public class RestClientConfig {
     public RestClient unishopRestClient(@Value("${unishop.url}") String baseUrl) {
         return RestClient.builder()
                 .baseUrl(baseUrl)
-                .requestFactory(new SimpleClientHttpRequestFactory())
+                .requestFactory(new JdkClientHttpRequestFactory())
                 .build();
     }
 }
